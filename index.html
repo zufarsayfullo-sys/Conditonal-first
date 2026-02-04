@@ -1,0 +1,182 @@
+
+<!DOCTYPE html><html lang="en"><head>    <meta charset="UTF-8">    <meta name="viewport" content="width=device-width, initial-scale=1.0">    <title>Navigate Grammar: Conditionals Mastery</title>    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">    <style>        :root {            --primary: #9b59b6;            --success: #2ecc71;            --error: #e74c3c;            --warning: #f1c40f;        }        body {             font-family: 'Poppins', sans-serif;             margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center;            background: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)),                         url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80');            background-size: cover; background-position: center; color: white; overflow: hidden;        }        .quiz-container {             background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);            padding: 40px; border-radius: 30px; box-shadow: 0 25px 50px rgba(0,0,0,0.6);            width: 90%; max-width: 650px; text-align: center; border: 1px solid rgba(255,255,255,0.1);            max-height: 90vh; overflow-y: auto;        }        #timer { font-size: 2.5rem; font-weight: 600; color: var(--warning); margin-bottom: 5px; }        .progress-container {            display: flex; height: 12px; width: 100%; background: rgba(255,255,255,0.1);            border-radius: 20px; margin: 20px 0; overflow: hidden;        }        .progress-segment { flex: 1; transition: background 0.4s ease; border-right: 1px solid rgba(0,0,0,0.1); }        #question-text { font-size: 1.2rem; margin-bottom: 25px; min-height: 80px; display: flex; align-items: center; justify-content: center; line-height: 1.5; }        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }        .option-btn {             padding: 15px; border: 2px solid rgba(255,255,255,0.2); border-radius: 12px;             background: rgba(255,255,255,0.05); color: white; cursor: pointer;             transition: 0.3s; font-size: 1.1rem; font-weight: 600;        }        .option-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); transform: translateY(-3px); }        .correct { background: var(--success) !important; border-color: transparent !important; }        .wrong { background: var(--error) !important; border-color: transparent !important; }        #next-btn {             margin-top: 25px; padding: 12px 45px; background: var(--primary);             color: white; border: none; border-radius: 50px; cursor: pointer;             display: none; font-weight: bold; font-size: 1.1rem;        }        .review-item { text-align: left; background: rgba(255,255,255,0.15); padding: 15px; border-radius: 12px; margin-bottom: 12px; font-size: 0.95rem; border-left: 4px solid var(--error); }        .review-item span { color: var(--success); font-weight: bold; }        input[type="text"] {            padding: 15px; width: 80%; border-radius: 12px; border: 2px solid var(--primary);            background: rgba(255,255,255,0.1); color: white; font-size: 1.1rem; margin-bottom: 20px; outline: none;        }        .hidden { display: none; }    </style></head><body><div class="quiz-container">
+    <div id="start-screen">        <h2 style="margin-bottom: 20px;">Grammar Mastery</h2>        <p>Enter your name to begin the test:</p>        <input type="text" id="student-name" placeholder="Your Full Name" autocomplete="off">        <br>        <button class="option-btn" style="padding: 12px 60px; background: var(--primary);" onclick="startQuiz()">Start Quiz</button>    </div>
+    <div id="main-quiz" class="hidden">        <div id="timer">05:00</div>        <div class="progress-container" id="progress-bar"></div>        <div id="quiz-content">            <h4 id="q-number" style="margin:0; opacity:0.8;">Question 1 of 10</h4>            <p id="question-text"></p>            <div class="options-grid" id="options"></div>            <div id="feedback" style="margin-top: 20px; font-weight: 600; height: 25px;"></div>            <button id="next-btn" onclick="nextQuestion()">Continue →</button>        </div>    </div></div>
+<audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio><audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3"></audio>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjaoBxGbsuMNHNvenbb_3wAw1XKuGLHSFoSHbvT3NL0zAkFbWSppPQVyYLxjTxCJFp/exec";
+
+    const questionBank = [
+        { q: "We _____ achieve our sustainability goals if we continue wasting energy.", correct: "won't" },
+        { q: "_____ you install solar panels, your electricity bills will decrease significantly.", correct: "if" },
+        { q: "The commute _____ be much faster unless there is an accident on the highway.", correct: "will" },
+        { q: "Unless the employer offers a better salary, she _____ accept the position.", correct: "won't" },
+        { q: "_____ you use public transport, you will help reduce urban pollution.", correct: "if" },
+        { q: "They _____ finish the skyscraper on time unless the weather stays dry.", correct: "won't" },
+        { q: "_____ the local council provides funding, the park will be renovated.", correct: "if" },
+        { q: "The city _____ become overcrowded unless we improve urban planning.", correct: "will" },
+        { q: "_____ you study the new safety methods, you'll pass the certification.", correct: "if" },
+        { q: "Unless we find a renewable source, the project _____ be very expensive.", correct: "will" },
+        { q: "I _____ lend you my digital camera if you promise to be careful with it.", correct: "will" },
+        { q: "_____ you don't save money now, you won't be able to travel next year.", correct: "if" },
+        { q: "The biodiversity _____ suffer unless we protect the natural habitat.", correct: "will" },
+        { q: "_____ you follow the instructions, the machine will work perfectly.", correct: "if" },
+        { q: "We _____ be able to afford the mortgage unless our income increases.", correct: "won't" },
+        { q: "_____ it is a very busy day, the shop will close early at 5 PM.", correct: "unless" },
+        { q: "Your carbon footprint _____ increase if you fly across the world every month.", correct: "will" },
+        { q: "_____ we innovate now, our competitors will take over the market.", correct: "unless" },
+        { q: "He _____ be disappointed if he doesn't get the scholarship.", correct: "will" },
+        { q: "Unless you are a member, you _____ get a discount at the gym.", correct: "won't" },
+        { q: "_____ we reduce waste, the landfill sites will be full by 2030.", correct: "unless" },
+        { q: "You _____ find the artifact unless you look very carefully in the ruins.", correct: "won't" },
+        { q: "_____ the technician arrives soon, we'll have to cancel the presentation.", correct: "unless" },
+        { q: "If the temperature rises, the ice _____ melt much faster.", correct: "will" },
+        { q: "_____ you have any questions, the manager will explain the process.", correct: "if" },
+        { q: "The company _____ hire more staff unless sales increase this quarter.", correct: "won't" },
+        { q: "_____ you book your flight early, you will get a much better price.", correct: "if" },
+        { q: "They _____ cancel the match unless the rain stops by noon.", correct: "will" },
+        { q: "_____ we invest in technology, our service will become outdated.", correct: "unless" },
+        { q: "She _____ pass the exam if she doesn't revise the complex modules.", correct: "won't" },
+        { q: "_____ you arrive late to the interview, you won't make a good impression.", correct: "if" },
+        { q: "The crops _____ grow well unless we have a very rainy season.", correct: "won't" },
+        { q: "_____ you eat a balanced diet, your energy levels will stay high.", correct: "if" },
+        { q: "We _____ get lost unless the GPS signal disappears in the mountains.", correct: "won't" },
+        { q: "_____ you exercise regularly, you will feel much stronger.", correct: "if" },
+        { q: "The water _____ be safe to drink unless you boil it first.", correct: "won't" },
+        { q: "_____ you turn off the lights, you'll save a lot on your bill.", correct: "if" },
+        { q: "He _____ buy the car unless his bank approves the loan.", correct: "won't" },
+        { q: "_____ the team practices hard, they will win the tournament.", correct: "if" },
+        { q: "The party _____ be a success unless the caterers arrive late.", correct: "will" },
+        { q: "_____ you tell me the truth, I won't be able to help you.", correct: "unless" },
+        { q: "You _____ feel tired tomorrow if you stay up all night.", correct: "will" },
+        { q: "_____ we protect the oceans, marine life will vanish quickly.", correct: "unless" },
+        { q: "The machine _____ overheat unless the cooling system works.", correct: "will" },
+        { q: "_____ you leave now, you'll miss the beginning of the show.", correct: "unless" },
+        { q: "If the alarm goes off, the security team _____ arrive immediately.", correct: "will" },
+        { q: "_____ you apologize, she will never speak to you again.", correct: "unless" },
+        { q: "The street _____ be flooded if the drainage system fails.", correct: "will" },
+        { q: "_____ you finish your assignment, you can go out with your friends.", correct: "if" },
+        { q: "I _____ call you later unless I get stuck in a long meeting.", correct: "will" }
+    ];
+
+    const allOptions = ["will", "won't", "if", "unless"];
+    let quizData = [];
+    let currentQ = 0, timeLeft = 300, score = 0, timerId;
+    let studentName = "";
+    let incorrectAnswers = [];
+
+    function startQuiz() {
+        studentName = document.getElementById('student-name').value.trim();
+        if (!studentName) { alert("Please enter your name to begin."); return; }
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('main-quiz').classList.remove('hidden');
+        initQuiz();
+    }
+
+    function initQuiz() {
+        quizData = questionBank.sort(() => 0.5 - Math.random()).slice(0, 10);
+        initProgressBar();
+        startTimer();
+        loadQuestion();
+    }
+
+    function initProgressBar() {
+        const bar = document.getElementById('progress-bar');
+        bar.innerHTML = '';
+        for(let i=0; i<10; i++) {
+            const seg = document.createElement('div');
+            seg.className = 'progress-segment';
+            seg.id = `seg-${i}`;
+            bar.appendChild(seg);
+        }
+    }
+
+    function startTimer() {
+        timerId = setInterval(() => {
+            if (timeLeft <= 0) { clearInterval(timerId); showFinalScore(); return; }
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60), secs = timeLeft % 60;
+            document.getElementById('timer').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        const q = quizData[currentQ];
+        document.getElementById('q-number').innerText = `Question ${currentQ + 1} of 10`;
+        document.getElementById('question-text').innerText = q.q;
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        document.getElementById('feedback').innerText = '';
+        document.getElementById('next-btn').style.display = 'none';
+
+        allOptions.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(opt, q.correct, btn);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, correct, btn) {
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true);
+        const segment = document.getElementById(`seg-${currentQ}`);                        
+        if (selected === correct) {
+            btn.classList.add('correct');
+            segment.style.background = 'var(--success)';
+            document.getElementById('sound-correct').play();
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            segment.style.background = 'var(--error)';
+            document.getElementById('sound-wrong').play();
+            buttons.forEach(b => { if(b.innerText === correct) b.classList.add('correct'); });
+            incorrectAnswers.push({q: quizData[currentQ].q, correct: correct, user: selected});
+        }
+        document.getElementById('next-btn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+        currentQ++;
+        if (currentQ < 10) loadQuestion();
+        else showFinalScore();
+    }
+
+    async function showFinalScore() {
+        clearInterval(timerId);
+        const percent = Math.round((score / 10) * 100);
+        
+        let analysisHtml = "";
+        if(incorrectAnswers.length > 0) {
+            analysisHtml = '<h3 style="margin:30px 0 15px 0;">Review Mistakes:</h3>';
+            incorrectAnswers.forEach(item => {
+                analysisHtml += `<div class="review-item">${item.q.replace('_____', '<span style="color:var(--error); text-decoration:line-through;">' + item.user + '</span>')} <br><span>Correct Word: ${item.correct}</span></div>`;
+            });
+        }
+
+        document.getElementById('quiz-content').innerHTML = `
+            <h2 style="margin-bottom:10px;">Quiz Complete!</h2>
+            <div style="font-size: 5rem; font-weight: bold; color: var(--warning); line-height:1;">${percent}%</div>
+            <p style="margin: 20px 0; font-size:1.2rem;">${studentName}, you got ${score} out of 10 correct.</p>
+            <div id="analysis" style="text-align:left;">${analysisHtml}</div>
+            <button onclick="location.reload()" style="margin-top:20px; padding:15px 50px; border-radius:50px; background:var(--primary); color:white; border:none; cursor:pointer; font-weight:bold; font-size:1.1rem; box-shadow: 0 5px 15px rgba(0,0,0,0.3);">Restart Quiz</button>
+        `;
+
+        try {
+            const mistakesList = incorrectAnswers.map(m => `Q: ${m.q} (User: ${m.user}, Correct: ${m.correct})`).join(" | ");
+            fetch(SCRIPT_URL, { 
+                method: "POST", 
+                mode: "no-cors", 
+                body: JSON.stringify({ 
+                    type: "quiz_result", 
+                    name: studentName,
+                    score: score, 
+                    percentage: percent + "%", 
+                    mistakes: mistakesList 
+                }) 
+            });
+        } catch (e) { console.log("Failed to send data"); }
+    }
+</script></body></html>
